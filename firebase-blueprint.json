@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "UserFinancialData": {
+      "title": "User Financial Data",
+      "description": "Stores the analyzed financial data for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique ID of the user." },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "bankName": { "type": "string" },
+            "accountHolder": { "type": "string" },
+            "period": { "type": "string" },
+            "currency": { "type": "string" },
+            "totalIn": { "type": "number" },
+            "totalOut": { "type": "number" },
+            "openingBalance": { "type": "number" },
+            "closingBalance": { "type": "number" }
+          }
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string" },
+              "description": { "type": "string" },
+              "amount": { "type": "number" },
+              "type": { "type": "string", "enum": ["credit", "debit"] },
+              "category": { "type": "string" },
+              "fees": { "type": "number" }
+            }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "summary", "transactions", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/financialData/{uid}": {
+      "schema": "UserFinancialData",
+      "description": "The financial data for a specific user."
+    }
+  }
+}

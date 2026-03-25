@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: financialData
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required) - The unique ID of the user.
+    //   - summary: map (required) - The financial summary.
+    //   - transactions: list (required) - The list of transactions.
+    //   - updatedAt: timestamp (required) - The last update time.
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidFinancialData(data) {
+      return data.keys().hasAll(['uid', 'summary', 'transactions', 'updatedAt']) &&
+             data.uid is string &&
+             data.summary is map &&
+             data.transactions is list &&
+             data.updatedAt is timestamp;
+    }
+
+    match /financialData/{userId} {
+      allow read, write: if isOwner(userId) && (request.method == 'get' || request.method == 'list' || isValidFinancialData(request.resource.data));
+    }
+  }
+}
